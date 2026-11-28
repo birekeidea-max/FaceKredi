@@ -1,0 +1,28 @@
+﻿import os
+from pathlib import Path
+
+def load_env(path='.env'):
+    p = Path(path)
+    if not p.exists():
+        return
+    for line in p.read_text(encoding='utf-8').splitlines():
+        line=line.strip()
+        if not line or line.startswith('#') or '=' not in line:
+            continue
+        k,v=line.split('=',1)
+        os.environ.setdefault(k.strip(), v.strip())
+
+load_env()
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+HOST = os.getenv('HOST','127.0.0.1')
+PORT = int(os.getenv('PORT','8000'))
+DB_PATH = os.getenv('DB_PATH','data/facekredi.db')
+if not os.path.isabs(DB_PATH):
+    DB_PATH = str(BASE_DIR / DB_PATH)
+OPENAI_API_KEY = os.getenv('OPENAI_API_KEY','').strip()
+OPENAI_MODEL = os.getenv('OPENAI_MODEL','gpt-4.1-mini')
+OPENAI_BASE_URL = os.getenv('OPENAI_BASE_URL','https://api.openai.com/v1').rstrip('/')
+FACE_MATCH_THRESHOLD = float(os.getenv('FACE_MATCH_THRESHOLD','0.82'))
+FACE_AMBIGUITY_MARGIN = float(os.getenv('FACE_AMBIGUITY_MARGIN','0.03'))
+APP_ENV = os.getenv('APP_ENV','demo')

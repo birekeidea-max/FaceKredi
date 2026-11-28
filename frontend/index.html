@@ -1,0 +1,127 @@
+﻿<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FaceKredi - Microfinance Faciale</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="bg-orb orb-a"></div><div class="bg-orb orb-b"></div>
+  <header class="topbar">
+    <div class="brand"><div class="logo">FK</div><div><div class="brand-name">FaceKredi</div><div class="brand-sub">Microfinance pilotée par visage & agents IA</div></div></div>
+    <div class="top-actions">
+      <div id="apiStatus" class="pill pill-warn">Connexion API...</div>
+      <button class="btn ghost" id="refreshBtn">Rafraîchir</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel hero">
+      <div>
+        <p class="eyebrow">Prototype Hackathon</p>
+        <h1>Le visage devient la clé de confiance financière.</h1>
+        <p class="muted">Enrôlez, identifiez, gérez l'épargne et les prêts avec 3 agents IA connectés aux données réelles.</p>
+        <div class="stats" id="stats"></div>
+      </div>
+      <div class="hero-card">
+        <div class="hero-card-title">Flux démo</div>
+        <ol>
+          <li>Capturer un visage + contrôle de présence</li>
+          <li>Identifier ou enrôler un membre</li>
+          <li>Lancer Agent KYC / Crédit / Opérations</li>
+          <li>Valider humainement la décision finale</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="panel">
+        <div class="panel-head"><h2>Scan facial</h2><span class="muted small">Caméra locale, descripteur prototype</span></div>
+        <div class="camera-wrap">
+          <video id="video" autoplay playsinline muted></video>
+          <canvas id="overlay"></canvas>
+          <div class="scan-ring"></div>
+        </div>
+        <div class="camera-actions">
+          <button class="btn" id="startCamBtn">Démarrer caméra</button>
+          <button class="btn ghost" id="livenessBtn">Contrôle présence</button>
+          <button class="btn primary" id="identifyBtn">Identifier visage</button>
+        </div>
+        <div id="livenessStatus" class="status">Présence: non vérifiée</div>
+        <div class="field-row">
+          <select id="memberSelect"></select>
+          <button class="btn" id="enrollBtn">Enrôler visage au membre</button>
+        </div>
+        <div id="faceResult" class="result-box muted">Aucun scan effectué.</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Agents IA</h2><span class="muted small">Reliés aux données + résultat facial</span></div>
+        <div class="agents" id="agents">
+          <div class="agent-card" id="agent-kyc"><div class="agent-name">Agent KYC</div><div class="agent-body muted">En attente d'identification faciale.</div></div>
+          <div class="agent-card" id="agent-credit"><div class="agent-name">Agent Crédit & Risque</div><div class="agent-body muted">Lancez une simulation de prêt.</div></div>
+          <div class="agent-card" id="agent-ops"><div class="agent-name">Agent Opérationnel & Relance</div><div class="agent-body muted">Les résumés d'opérations apparaîtront ici.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="panel">
+        <div class="panel-head"><h2>Nouveau membre / KYC</h2></div>
+        <form id="memberForm" class="form-grid">
+          <label>Nom complet<input name="full_name" required /></label>
+          <label>Téléphone<input name="phone" required /></label>
+          <label>ID national<input name="national_id" /></label>
+          <label>Activité<input name="business" /></label>
+          <label>Ville<input name="city" /></label>
+          <label>Profil risque
+            <select name="risk_profile">
+              <option value="normal">Normal</option>
+              <option value="bon_payeur">Bon payeur</option>
+              <option value="petit_commercant">Petit commerçant</option>
+              <option value="retard_recent">Retard récent</option>
+              <option value="a_verifier">À vérifier</option>
+            </select>
+          </label>
+          <button class="btn primary full" type="submit">Créer membre</button>
+        </form>
+        <div id="memberMsg" class="status"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Opérations microfinance</h2></div>
+        <div class="form-grid">
+          <label>Membre<select id="opMember"></select></label>
+          <label>Montant épargne<input id="depositAmount" type="number" min="1" value="50" /></label>
+          <button class="btn" id="depositBtn">Déposer épargne</button>
+          <hr class="full sep"/>
+          <label>Montant prêt<input id="loanAmount" type="number" min="10" value="150" /></label>
+          <label>Durée (mois)<input id="loanDuration" type="number" min="1" value="3" /></label>
+          <div class="full row">
+            <button class="btn ghost" id="simulateBtn">Simuler prêt</button>
+            <button class="btn primary" id="requestLoanBtn">Demander prêt</button>
+          </div>
+        </div>
+        <div id="opMsg" class="status"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Membres, prêts et transactions</h2><span class="muted small">Données réelles SQLite</span></div>
+      <div class="table-wrap"><table class="table" id="membersTable"><thead><tr><th>Membre</th><th>Profil</th><th>Épargne</th><th>Prêts</th><th>Visage</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Historique / détail sélectionné</h2><div class="row"><select id="historyMember"></select><button class="btn ghost" id="loadHistoryBtn">Charger</button></div></div>
+      <div id="historyBox" class="history"></div>
+    </section>
+  </main>
+
+  <template id="statTpl"><div class="stat"><div class="stat-label"></div><div class="stat-value"></div></div></template>
+  <script src="/js/app.js"></script>
+</body>
+</html>
