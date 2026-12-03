@@ -19,7 +19,8 @@ def json_response(handler: BaseHTTPRequestHandler, status:int, payload):
     handler.send_header('Content-Length', str(len(body)))
     handler.send_header('Access-Control-Allow-Origin','*')
     handler.send_header('Access-Control-Allow-Methods','GET,POST,PUT,OPTIONS')
-    handler.send_header('Access-Control-Allow-Headers','Content-Type')
+    handler.send_header('Access-Control-Allow-Headers','Content-Type,Authorization')
+    handler.send_header('Access-Control-Allow-Private-Network','true')
     handler.end_headers()
     handler.wfile.write(body)
 

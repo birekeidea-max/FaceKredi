@@ -15,7 +15,7 @@ def load_env(path='.env'):
 load_env()
 
 BASE_DIR = Path(__file__).resolve().parents[2]
-HOST = os.getenv('HOST','127.0.0.1')
+HOST = os.getenv('HOST','0.0.0.0')
 PORT = int(os.getenv('PORT','8000'))
 DB_PATH = os.getenv('DB_PATH','data/facekredi.db')
 if not os.path.isabs(DB_PATH):

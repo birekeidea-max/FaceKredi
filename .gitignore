@@ -2,9 +2,13 @@
 *.pyc
 .env
 .data/
+backend/data/
 data/*.db
 data/*.sqlite
 data/*.sqlite3
+*.db
+*.sqlite
+*.sqlite3
 *.log
 .DS_Store
 Thumbs.db

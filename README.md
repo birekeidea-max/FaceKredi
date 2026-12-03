@@ -1,61 +1,68 @@
 ﻿# FaceKredi
 
-Prototype hackathon de microfinance pilote par reconnaissance faciale et agents IA.
+Plateforme de microfinance pilotée par reconnaissance faciale et agents IA.
 
 ## Stack
 - **Backend**: Python 3 stdlib (http.server, sqlite3, urllib) + SQLite
-- **Frontend**: HTML/CSS/JS vanilla, servi par le backend
-- **Face**: capture camera navigateur, descripteur facial simple cote client, comparaison cosine cote backend; verification de presence (2 captures)
-- **Agents IA**: 3 agents specialises relies aux donnees reelles; mode deterministe local par defaut, mode LLM optionnel via OPENAI_API_KEY
+- **Frontend web**: HTML/CSS/JS vanilla, servi par le backend
+- **Application mobile**: React Native / Expo (Snack), connectée à la même API
+- **Face**: capture caméra navigateur, descripteur facial simplifié, comparaison cosine côté backend; contrôle de présence simulé pour la démonstration
+- **Agents IA**: 3 agents spécialisés reliés aux données réelles; mode déterministe local par défaut, mode LLM optionnel via `OPENAI_API_KEY`
 
 ## Structure
-`	ext
+```text
 C:\FaceKredi
 ├── backend/
 │   ├── app/
 │   │   ├── agents/          # agents IA
 │   │   ├── core/            # config, utilitaires
-│   │   ├── db/              # sqlite, seed
+│   │   ├── db/              # sqlite, schéma
 │   │   ├── routes/          # handlers API
-│   │   └── services/        # metier, face, auth
-│   └── server.py            # point d'entree
+│   │   └── services/        # métier, face, auth
+│   ├── data/                # base SQLite créée au runtime
+│   └── server.py            # point d'entrée
 ├── frontend/
 │   ├── assets/
 │   ├── css/
 │   ├── js/
 │   └── index.html
-├── data/                    # base SQLite creee au runtime
+├── snack/
+│   ├── App.js               # application Expo / React Native
+│   ├── README.md            # configuration de l'API mobile
+│   └── .env.example
 ├── scripts/
 │   ├── start.ps1
 │   └── stop.ps1
 ├── .env.example
 ├── .gitignore
 └── README.md
-`
+```
 
 ## Lancer
-### Prerequis
-- Python 3.10+ (teste avec Python 3.14)
-- Navigateur avec camera (Chrome recommande)
+### Prérequis
+- Python 3.10+ (testé avec Python 3.14)
+- Navigateur avec caméra (Chrome recommandé)
+- Pour le mobile : Expo Go ou l'aperçu Snack
 
-### Demarrage
-`powershell
+### Démarrage web
+```powershell
 cd C:\FaceKredi
 powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1
-`
+```
 Ouvre http://127.0.0.1:8000
 
-### Arret
-`powershell
+### Arrêt
+```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\stop.ps1
-`
+```
 
 ## Configuration
-Copier .env.example vers .env:
-- OPENAI_API_KEY= optionnel. Si vide, agents en mode deterministe explicable.
-- OPENAI_MODEL=gpt-4.1-mini ou modele compatible.
-- HOST=127.0.0.1
-- PORT=8000
+Copier `.env.example` vers `.env`:
+- `OPENAI_API_KEY=` optionnel. Si vide, agents en mode déterministe explicable.
+- `OPENAI_MODEL=gpt-4.1-mini` ou modèle compatible.
+- `HOST=0.0.0.0` pour accepter les connexions du réseau local (téléphone Expo Go) ; `127.0.0.1` pour un accès local uniquement.
+- `PORT=8000`
+- `DB_PATH=backend/data/facekredi.db` par défaut.
 
 ## API principales
 - GET /api/health
@@ -71,7 +78,29 @@ Copier .env.example vers .env:
 - POST /api/loans/{id}/repay
 - GET /api/members/{id}/history
 
-## Notes demo
-- Base SQLite seedee au premier demarrage.
-- Les donnees faciales sont des descripteurs numeriques simplifies pour prototype/demo; pour production utiliser SDK biometrique certifie.
-- La validation finale de credit reste humaine.
+## Application mobile
+Le code Expo est dans `snack/App.js`. Il utilise le backend comme source de
+vérité pour les membres, le tableau de bord, le Face ID, les dépôts, les
+simulations, les demandes de prêt, les décisions et les remboursements.
+
+Définir l'URL publique du backend avant le déploiement :
+
+```bash
+EXPO_PUBLIC_API_URL=https://api.facekredi.com
+```
+
+- En local : `EXPO_PUBLIC_API_URL=http://<IP-DU-PC>:8000`
+- L'URL ne doit pas finir par `/api` : l'application ajoute elle-même `/api/...`.
+- L'écran **API** de l'application permet aussi de saisir et tester une adresse.
+
+Projet Snack : https://snack.expo.dev/@birekeidea/facekredi-mobile
+
+Voir `snack/README.md` pour le détail des routes utilisées.
+
+## Notes démo
+- Aucun membre n'est créé automatiquement au démarrage. Le bouton
+  **Profils démo** crée explicitement des profils via l'API uniquement si la
+  base est vide.
+- Les données faciales sont des descripteurs numériques simplifiés pour la
+  démonstration ; pour la production, utiliser un SDK biométrique certifié.
+- La validation finale de crédit reste humaine.

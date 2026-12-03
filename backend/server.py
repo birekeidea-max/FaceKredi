@@ -104,11 +104,15 @@ class Handler(BaseHTTPRequestHandler):
             if path == '/api/face/identify':
                 desc=body.get('descriptor')
                 liveness=bool(body.get('liveness_ok'))
+                simulate=bool(body.get('simulate'))
                 if not liveness:
                     raise ApiError(400,'Vérification de présence requise (liveness).')
-                if not isinstance(desc,list) or len(desc)<32:
-                    raise ApiError(400,'Descripteur facial invalide.')
-                face=store.identify_face([float(x) for x in desc])
+                if simulate:
+                    face=store.simulate_face_match()
+                else:
+                    if not isinstance(desc,list) or len(desc)<32:
+                        raise ApiError(400,'Descripteur facial invalide.')
+                    face=store.identify_face([float(x) for x in desc])
                 member=store.member_summary(face['best']['member_id']) if face.get('best') and face.get('match') else None
                 kyc=kyc_agent.run(face, member)
                 store.record_agent_log(member['member']['id'] if member else None, 'kyc', {'face':face}, kyc)

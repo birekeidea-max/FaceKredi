@@ -12,7 +12,7 @@
 <body>
   <div class="bg-orb orb-a"></div><div class="bg-orb orb-b"></div>
   <header class="topbar">
-    <div class="brand"><div class="logo">FK</div><div><div class="brand-name">FaceKredi</div><div class="brand-sub">Microfinance pilotée par visage & agents IA</div></div></div>
+    <div class="brand"><div class="logo">FK</div><div><div class="brand-name">FaceKredi</div><div class="brand-sub">Microfinance intelligente par reconnaissance faciale</div></div></div>
     <div class="top-actions">
       <div id="apiStatus" class="pill pill-warn">Connexion API...</div>
       <button class="btn ghost" id="refreshBtn">Rafraîchir</button>
@@ -22,25 +22,26 @@
   <main class="layout">
     <section class="panel hero">
       <div>
-        <p class="eyebrow">Prototype Hackathon</p>
+        <p class="eyebrow">Plateforme de microfinance sécurisée</p>
         <h1>Le visage devient la clé de confiance financière.</h1>
-        <p class="muted">Enrôlez, identifiez, gérez l'épargne et les prêts avec 3 agents IA connectés aux données réelles.</p>
+        <p class="muted hero-lead">Enrôlez, identifiez et accompagnez vos membres grâce à la reconnaissance faciale et à des agents IA connectés aux données réelles.</p>
         <div class="stats" id="stats"></div>
       </div>
       <div class="hero-card">
-        <div class="hero-card-title">Flux démo</div>
+        <div class="hero-card-title">Parcours sécurisé</div>
         <ol>
-          <li>Capturer un visage + contrôle de présence</li>
+          <li>Capturer un visage avec contrôle de présence</li>
           <li>Identifier ou enrôler un membre</li>
-          <li>Lancer Agent KYC / Crédit / Opérations</li>
+          <li>Analyser avec les agents KYC, Crédit et Opérations</li>
           <li>Valider humainement la décision finale</li>
         </ol>
+        <div class="hero-card-note">Décision assistée par IA, validation finale par l’opérateur.</div>
       </div>
     </section>
 
     <section class="grid-2">
       <div class="panel">
-        <div class="panel-head"><h2>Scan facial</h2><span class="muted small">Caméra locale, descripteur prototype</span></div>
+        <div class="panel-head"><h2>Scan facial</h2><span class="muted small">Caméra locale & contrôle de présence</span></div>
         <div class="camera-wrap">
           <video id="video" autoplay playsinline muted></video>
           <canvas id="overlay"></canvas>
@@ -71,7 +72,7 @@
 
     <section class="grid-2">
       <div class="panel">
-        <div class="panel-head"><h2>Nouveau membre / KYC</h2></div>
+        <div class="panel-head"><h2>Nouveau membre / KYC</h2><span class="muted small">Enrôlement biométrique obligatoire</span></div>
         <form id="memberForm" class="form-grid">
           <label>Nom complet<input name="full_name" required /></label>
           <label>Téléphone<input name="phone" required /></label>
@@ -87,7 +88,12 @@
               <option value="a_verifier">À vérifier</option>
             </select>
           </label>
-          <button class="btn primary full" type="submit">Créer membre</button>
+          <div class="full enroll-box">
+            <div class="enroll-title">Face ID du membre</div>
+            <div class="muted small">Avant de créer le membre, démarrez la caméra et effectuez le contrôle de présence. La capture faciale sera enregistrée avec le profil pour accélérer l'identification.</div>
+            <div id="enrollFaceStatus" class="status">Face ID: en attente de capture.</div>
+          </div>
+          <button class="btn primary full" type="submit" id="createMemberBtn">Créer membre + enregistrer Face ID</button>
         </form>
         <div id="memberMsg" class="status"></div>
       </div>

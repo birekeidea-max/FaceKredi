@@ -35,27 +35,33 @@ function memberOption(m) { return `<option value="${m.member.id}">${m.member.ful
 function renderMembers(members) {
   state.members = members;
   const tbody = $('#membersTable tbody');
-  tbody.innerHTML = members.map(m => {
-    const loans = m.loans || [];
-    const active = loans.filter(l => ['active','approved','pending'].includes(l.status)).length;
-    const loanBadges = loans.slice(0,3).map(l => pill(l.status, l.status==='repaid'||l.status==='active'?'ok':l.status==='pending'?'warn':'bad')).join(' ');
-    return `<tr>
-      <td><strong>${m.member.full_name}</strong><div class="muted small">${m.member.phone} · ${m.member.city||''}</div></td>
-      <td>${pill(m.member.risk_profile, m.member.risk_profile==='bon_payeur'?'ok':m.member.risk_profile==='retard_recent'?'bad':'warn')}</td>
-      <td>${fmt(m.savings_balance)} USD</td>
-      <td>${active} actif(s)<div>${loanBadges||''}</div></td>
-      <td>${m.has_face ? pill('Enrôlé','ok') : pill('Absent','warn')}</td>
-      <td class="row">
-        <button class="btn ghost" data-action="select" data-id="${m.member.id}">Sélectionner</button>
-        ${loans.filter(l=>l.status==='pending').map(l=>`<button class="btn primary" data-action="approve" data-loan="${l.id}">Approuver #${l.id}</button>`).join('')}
-        ${loans.filter(l=>['active','approved'].includes(l.status)).map(l=>`<button class="btn" data-action="repay" data-loan="${l.id}">Rembourser #${l.id}</button>`).join('')}
-      </td>
-    </tr>`;
-  }).join('');
+  if (!members.length) {
+    tbody.innerHTML = `<tr><td colspan="6" class="muted" style="padding:28px;text-align:center;">Aucun membre enregistré. Créez un nouveau membre pour commencer.</td></tr>`;
+  } else {
+    tbody.innerHTML = members.map(m => {
+      const loans = m.loans || [];
+      const active = loans.filter(l => ['active','approved','pending'].includes(l.status)).length;
+      const loanBadges = loans.slice(0,3).map(l => pill(l.status, l.status==='repaid'||l.status==='active'?'ok':l.status==='pending'?'warn':'bad')).join(' ');
+      return `<tr>
+        <td><strong>${m.member.full_name}</strong><div class="muted small">${m.member.phone} · ${m.member.city||''}</div></td>
+        <td>${pill(m.member.risk_profile, m.member.risk_profile==='bon_payeur'?'ok':m.member.risk_profile==='retard_recent'?'bad':'warn')}</td>
+        <td>${fmt(m.savings_balance)} USD</td>
+        <td>${active} actif(s)<div>${loanBadges||''}</div></td>
+        <td>${m.has_face ? pill('Enrôlé','ok') : pill('Absent','warn')}</td>
+        <td class="row">
+          <button class="btn ghost" data-action="select" data-id="${m.member.id}">Sélectionner</button>
+          ${loans.filter(l=>l.status==='pending').map(l=>`<button class="btn primary" data-action="approve" data-loan="${l.id}">Approuver #${l.id}</button>`).join('')}
+          ${loans.filter(l=>['active','approved'].includes(l.status)).map(l=>`<button class="btn" data-action="repay" data-loan="${l.id}">Rembourser #${l.id}</button>`).join('')}
+        </td>
+      </tr>`;
+    }).join('');
+  }
   const opts = members.map(memberOption).join('');
   ['#memberSelect','#opMember','#historyMember'].forEach(id => { $(id).innerHTML = `<option value="">-- choisir --</option>` + opts; });
-  if (state.selectedMemberId) {
+  if (state.selectedMemberId && members.some(m => m.member.id === state.selectedMemberId)) {
     ['#memberSelect','#opMember','#historyMember'].forEach(id => { $(id).value = String(state.selectedMemberId); });
+  } else {
+    state.selectedMemberId = null;
   }
 }
 
@@ -90,9 +96,15 @@ async function refresh() {
 
 async function startCamera() {
   try {
+    if (state.stream) return state.stream;
     state.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 640, height: 480 }, audio: false });
-    $('#video').srcObject = state.stream; $('#livenessStatus').textContent = 'Caméra active. Faites le contrôle de présence.';
-  } catch (e) { $('#livenessStatus').textContent = 'Caméra indisponible: ' + e.message; }
+    $('#video').srcObject = state.stream;
+    $('#livenessStatus').textContent = 'Caméra active. Faites le contrôle de présence.';
+    return state.stream;
+  } catch (e) {
+    $('#livenessStatus').textContent = 'Caméra indisponible: ' + e.message;
+    throw e;
+  }
 }
 
 function captureDescriptor() {
@@ -142,14 +154,21 @@ async function identifyFace() {
   } catch(e) { $('#faceResult').textContent = 'Erreur identification: ' + e.message; setAgent('kyc','Agent KYC','Erreur: '+e.message,'bad'); }
 }
 
+async function enrollFaceForMember(memberId) {
+  if (!state.livenessOk) await livenessCheck();
+  const cap = captureDescriptor();
+  await api('/api/face/enroll', {method:'POST', body: JSON.stringify({member_id: memberId, descriptor: cap.descriptor, quality: cap.quality, liveness_ok: state.livenessOk})});
+  return cap;
+}
+
 async function enrollFace() {
   try {
     const memberId = Number($('#memberSelect').value);
     if (!memberId) throw new Error('Sélectionnez un membre');
-    if (!state.livenessOk) await livenessCheck();
-    const cap=captureDescriptor();
-    await api('/api/face/enroll',{method:'POST', body: JSON.stringify({member_id:memberId, descriptor:cap.descriptor, quality:cap.quality, liveness_ok: state.livenessOk})});
+    $('#faceResult').textContent = 'Enrôlement Face ID en cours...';
+    await enrollFaceForMember(memberId);
     $('#faceResult').textContent = `Visage enrôlé pour le membre #${memberId}.`;
+    $('#enrollFaceStatus').textContent = `Face ID: membre #${memberId} enrôlé.`;
     await refresh();
   } catch(e) { $('#faceResult').textContent = 'Erreur enrôlement: ' + e.message; }
 }
@@ -157,11 +176,36 @@ async function enrollFace() {
 async function createMember(e){
   e.preventDefault();
   const fd=new FormData(e.target); const body=Object.fromEntries(fd.entries());
+  const btn = $('#createMemberBtn');
+  btn.disabled = true;
+  $('#memberMsg').textContent = 'Création du membre en cours...';
   try{
+    if (!state.stream) await startCamera();
+    $('#enrollFaceStatus').textContent = 'Face ID: contrôle de présence en cours...';
+    if (!state.livenessOk) await livenessCheck();
+    $('#enrollFaceStatus').textContent = 'Face ID: capture en cours...';
+
     const r=await api('/api/members',{method:'POST',body:JSON.stringify(body)});
-    $('#memberMsg').textContent = `Membre créé: ${r.data.member.full_name} (#${r.data.member.id})`;
-    e.target.reset(); await refresh(); $('#memberSelect').value=r.data.member.id;
-  }catch(err){ $('#memberMsg').textContent='Erreur: '+err.message; }
+    const memberId = r.data.member.id;
+    $('#memberMsg').textContent = `Membre créé (#${memberId}). Enregistrement Face ID...`;
+
+    await enrollFaceForMember(memberId);
+    $('#enrollFaceStatus').textContent = `Face ID enregistré pour ${r.data.member.full_name} (#${memberId}).`;
+    $('#memberMsg').textContent = `Membre créé avec Face ID: ${r.data.member.full_name} (#${memberId}).`;
+    $('#faceResult').textContent = `Enrôlement terminé: ${r.data.member.full_name} (#${memberId}) peut être identifié par Face ID.`;
+
+    e.target.reset();
+    state.livenessOk = false;
+    await refresh();
+    ['#memberSelect','#opMember','#historyMember'].forEach(id => { const el=$(id); if(el) el.value=String(memberId); });
+    state.selectedMemberId = memberId;
+  }catch(err){
+    console.error(err);
+    $('#memberMsg').textContent='Erreur: '+ (err.message || 'Échec de création/enrôlement');
+    $('#enrollFaceStatus').textContent = 'Face ID: échec. Vérifiez caméra, présence et connexion API.';
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 async function deposit(){

@@ -94,6 +94,27 @@ def identify_face(descriptor):
     finally:
         conn.close()
 
+def simulate_face_match():
+    """Pick a random enrolled member for demo/mobile simulated scan."""
+    import random
+    conn=get_conn()
+    try:
+        rows=conn.execute('SELECT ft.member_id, m.full_name, m.risk_profile FROM face_templates ft JOIN members m ON m.id=ft.member_id').fetchall()
+        if not rows:
+            return {
+                'match': False, 'ambiguous': False, 'threshold': FACE_MATCH_THRESHOLD,
+                'best': None, 'second': None, 'candidates': [], 'simulated': True,
+            }
+        r=random.choice(rows)
+        score=round(random.uniform(0.86, 0.97), 4)
+        best={'member_id':r['member_id'],'full_name':r['full_name'],'risk_profile':r['risk_profile'],'score':score}
+        return {
+            'match': True, 'ambiguous': False, 'threshold': FACE_MATCH_THRESHOLD,
+            'best': best, 'second': None, 'candidates': [best], 'simulated': True,
+        }
+    finally:
+        conn.close()
+
 def record_agent_log(member_id, agent, input_data, output_data):
     conn=get_conn()
     try:
