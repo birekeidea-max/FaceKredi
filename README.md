@@ -62,7 +62,7 @@ Copier `.env.example` vers `.env`:
 - `OPENAI_MODEL=gpt-4.1-mini` ou modèle compatible.
 - `HOST=0.0.0.0` pour accepter les connexions du réseau local (téléphone Expo Go) ; `127.0.0.1` pour un accès local uniquement.
 - `PORT=8000`
-- `DB_PATH=backend/data/facekredi.db` par défaut.
+- `DB_PATH=data/facekredi.db` par défaut (résolu depuis `backend/`, soit `backend/data/facekredi.db`).
 
 ### Authentification faciale réelle (Face++)
 Pour remplacer la démonstration par une vraie authentification faciale :
