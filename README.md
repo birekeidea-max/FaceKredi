@@ -122,21 +122,28 @@ Voir `snack/README.md` pour le détail des routes utilisées.
 
 ## Déploiement et Vercel
 
-Le backend actuel utilise `http.server` et SQLite. Il doit tourner sur une
-machine avec un disque persistant (VPS, Render, Railway, Fly.io, etc.).
-Vercel ne doit pas héberger ce backend tel quel : le système de fichiers
-serverless n'est pas persistant et `http.server` n'est pas une fonction
-serverless.
+Le site web et l'API sont déployés ensemble sur Vercel :
 
-Si le frontend ou l'application mobile est déployé sur Vercel :
-- définir `EXPO_PUBLIC_API_URL` avec l'URL du backend distant ;
-- mettre `FACE_API_KEY` et `FACE_API_SECRET` dans les variables d'environnement
+- `api/index.py` expose le backend Python comme fonction serverless ;
+- `vercel.json` réécrit `/api/:path*` vers cette fonction ;
+- le frontend Expo est exporté statiquement et appelle l'API sur la même origine.
+
+Comme Vercel n'a pas de disque persistant, les données sont conservées dans une
+base **Turso** (libSQL, compatible SQLite), créée via l'intégration Vercel
+« Turso Cloud ». L'intégration injecte automatiquement, côté serveur :
+
+```bash
+TURSO_DATABASE_URL=libsql://...
+TURSO_AUTH_TOKEN=...
+```
+
+Quand ces variables sont absentes (développement local), l'application continue
+d'utiliser le fichier SQLite local. Les jetons restent côté serveur et ne sont
+jamais exposés au frontend.
+
+- `FACE_API_KEY` et `FACE_API_SECRET` vont dans les variables d'environnement
   du **backend**, jamais dans celles du frontend Vercel ;
 - ne jamais préfixer ces secrets par `EXPO_PUBLIC_` ou `VITE_`.
-
-Pour un backend serverless sur Vercel, il faudrait remplacer SQLite par une base
-Postgres et ajouter un adaptateur WSGI/ASGI. Ce n'est pas nécessaire si le
-backend reste sur un serveur avec disque persistant.
 
 ## Notes démo
 - Aucun membre n'est créé automatiquement au démarrage. Le bouton
