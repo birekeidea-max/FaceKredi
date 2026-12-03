@@ -28,10 +28,13 @@ FACE_AMBIGUITY_MARGIN = float(os.getenv('FACE_AMBIGUITY_MARGIN','0.03'))
 APP_ENV = os.getenv('APP_ENV','demo')
 
 # Authentification faciale réelle.
-# provider: local (démo) ou facepp (Face++ / Megvii).
-FACE_PROVIDER = os.getenv('FACE_PROVIDER','local').strip().lower()
+# provider: auto (Face++ si les clés existent, sinon local),
+# local (démo) ou facepp (Face++ / Megvii obligatoire).
+FACE_PROVIDER = os.getenv('FACE_PROVIDER','auto').strip().lower()
 FACE_API_KEY = os.getenv('FACE_API_KEY','').strip()
 FACE_API_SECRET = os.getenv('FACE_API_SECRET','').strip()
+if FACE_PROVIDER in ('', 'auto'):
+    FACE_PROVIDER = 'facepp' if (FACE_API_KEY and FACE_API_SECRET) else 'local'
 FACE_API_BASE_URL = os.getenv(
     'FACE_API_BASE_URL',
     'https://api-us.faceplusplus.com/facepp/v3',

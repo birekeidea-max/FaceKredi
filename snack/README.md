@@ -90,13 +90,16 @@ est vide.
 Le mode réel se configure **sur le backend**, pas dans l’application mobile :
 
 ```bash
-FACE_PROVIDER=facepp
+# auto active Face++ dès que les deux clés sont présentes.
+FACE_PROVIDER=auto
 FACE_API_KEY=...
 FACE_API_SECRET=...
 FACE_API_THRESHOLD=75
 ```
 
-- Sans ces variables, le backend garde le mode démonstration.
+- Avec `FACE_PROVIDER=auto` et les deux clés, le backend passe en mode réel.
+- Sans clés, le backend garde le mode démonstration.
+- `FACE_PROVIDER=facepp` force le mode réel et échoue explicitement sans clés.
 - Les clés Face++ ne doivent jamais être placées dans `EXPO_PUBLIC_*`.
 - Sur Vercel, ne mettre que `EXPO_PUBLIC_API_URL` côté frontend. Les secrets
   Face++ doivent être sur l’hébergeur du backend.

@@ -68,7 +68,8 @@ Copier `.env.example` vers `.env`:
 Pour remplacer la démonstration par une vraie authentification faciale :
 
 ```bash
-FACE_PROVIDER=facepp
+# auto active Face++ dès que les deux clés sont présentes.
+FACE_PROVIDER=auto
 FACE_API_KEY=votre_api_key
 FACE_API_SECRET=votre_api_secret
 FACE_API_BASE_URL=https://api-us.faceplusplus.com/facepp/v3
@@ -77,9 +78,11 @@ FACE_API_THRESHOLD=75
 
 - `FACE_API_KEY` et `FACE_API_SECRET` sont **strictement côté serveur**.
 - Ne jamais les mettre dans `EXPO_PUBLIC_*`, dans le frontend ou dans un dépôt public.
+- `FACE_PROVIDER=auto` (par défaut) utilise Face++ si les deux clés existent, sinon le mode démonstration.
+- `FACE_PROVIDER=facepp` force le mode réel : si les clés manquent, les routes faciales renvoient une erreur explicite.
+- `FACE_PROVIDER=local` force la démonstration même si des clés sont présentes.
 - `FACE_API_THRESHOLD` est un score de confiance Face++ sur 100 (75 par défaut).
 - L’enrôlement crée automatiquement l’ensemble facial Face++ et associe chaque visage au membre.
-- Si `FACE_PROVIDER=facepp` mais que les clés manquent, les routes faciales renvoient une erreur explicite au lieu de simuler.
 
 Dans `snack/App.js`, la caméra envoie désormais l’image au backend. Le backend choisit automatiquement Face++ si `FACE_PROVIDER=facepp`, sinon il conserve le mode démonstration.
 
