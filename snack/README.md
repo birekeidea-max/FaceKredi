@@ -100,6 +100,8 @@ FACE_API_THRESHOLD=75
 - Avec `FACE_PROVIDER=auto` et les deux clés, le backend passe en mode réel.
 - Sans clés, le backend garde le mode démonstration.
 - `FACE_PROVIDER=facepp` force le mode réel et échoue explicitement sans clés.
+- En mode réel, la photo capturée est envoyée au backend puis à Face++. Prévoyez
+  l’information et le consentement des utilisateurs.
 - Les clés Face++ ne doivent jamais être placées dans `EXPO_PUBLIC_*`.
 - Sur Vercel, ne mettre que `EXPO_PUBLIC_API_URL` côté frontend. Les secrets
   Face++ doivent être sur l’hébergeur du backend.

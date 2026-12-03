@@ -82,6 +82,7 @@ FACE_API_THRESHOLD=75
 - `FACE_PROVIDER=facepp` force le mode réel : si les clés manquent, les routes faciales renvoient une erreur explicite.
 - `FACE_PROVIDER=local` force la démonstration même si des clés sont présentes.
 - `FACE_API_THRESHOLD` est un score de confiance Face++ sur 100 (75 par défaut).
+- En mode Face++, l’image capturée est transmise à Face++ pour l’enrôlement ou la recherche. Informez les utilisateurs et recueillez leur consentement.
 - L’enrôlement crée automatiquement l’ensemble facial Face++ et associe chaque visage au membre.
 
 Dans `snack/App.js`, la caméra envoie désormais l’image au backend. Le backend choisit automatiquement Face++ si `FACE_PROVIDER=facepp`, sinon il conserve le mode démonstration.
