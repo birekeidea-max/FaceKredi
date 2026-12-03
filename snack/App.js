@@ -6,6 +6,7 @@ import {
   Image,
   KeyboardAvoidingView,
   Modal,
+  NativeModules,
   Platform,
   Pressable,
   SafeAreaView,
@@ -92,10 +93,28 @@ function cleanBase(value) {
   return base;
 }
 
+function readDevHostApi() {
+  // Expo Go expose l’adresse du serveur de développement : on en déduit
+  // automatiquement l’IP du PC, même si elle change de réseau.
+  try {
+    const scriptURL =
+      (NativeModules.SourceCode && NativeModules.SourceCode.scriptURL) || '';
+    const match = String(scriptURL).match(/:\/\/([^/:]+)/);
+    const host = match ? match[1] : '';
+    if (host && host !== 'localhost' && host !== '127.0.0.1') {
+      return 'http://' + host + ':8000';
+    }
+  } catch (e) {}
+  return '';
+}
+
 const ENV_API_URL = cleanBase(readApiEnv());
 const LOCAL_WEB_API = 'http://127.0.0.1:8000';
-const LOCAL_LAN_API = 'http://10.0.0.184:8000';
-const DEFAULT_API = ENV_API_URL || (Platform.OS === 'web' ? LOCAL_WEB_API : LOCAL_LAN_API);
+const LOCAL_LAN_API = 'http://10.0.0.113:8000';
+const DEV_HOST_API = Platform.OS === 'web' ? '' : readDevHostApi();
+const DEFAULT_API =
+  ENV_API_URL ||
+  (Platform.OS === 'web' ? LOCAL_WEB_API : DEV_HOST_API || LOCAL_LAN_API);
 
 const DEMO_PROFILES = [
   {

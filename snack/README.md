@@ -49,14 +49,16 @@ l’exécutable Python installé explicitement.
 http://127.0.0.1:8000/api/health
 ```
 
-3. Dans Snack / Expo Go, utiliser l’adresse Wi-Fi du PC si nécessaire :
+3. Depuis Expo Go, l’application déduit automatiquement l’IP du PC à partir
+   de l’adresse du serveur Expo. Si besoin, forcer l’adresse :
 
-```text
-http://10.0.0.184:8000
+```bash
+EXPO_PUBLIC_API_URL=http://10.0.0.113:8000
 ```
 
 Le téléphone et le PC doivent être sur le même réseau. Le backend écoute sur
-`0.0.0.0` pour accepter les connexions du réseau local.
+`0.0.0.0` pour accepter les connexions du réseau local. Si la connexion est
+bloquée, autoriser Python (ou le port 8000) dans le pare-feu Windows.
 
 ## Fonctions branchées sur le backend
 
