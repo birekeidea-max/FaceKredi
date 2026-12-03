@@ -108,13 +108,32 @@ function readDevHostApi() {
   return '';
 }
 
+function webApiBase() {
+  // Export web déployé (Vercel) : l'API serverless est servie sur la même
+  // origine que l'application. Dans Snack / Expo dev, on garde le backend local.
+  try {
+    if (typeof window !== 'undefined' && window.location) {
+      const host = String(window.location.hostname || '').toLowerCase();
+      const isDevHost =
+        host === 'localhost' ||
+        host === '127.0.0.1' ||
+        host.endsWith('.expo.dev') ||
+        host.endsWith('.expo.io');
+      if (!isDevHost && window.location.origin) {
+        return window.location.origin;
+      }
+    }
+  } catch (e) {}
+  return LOCAL_WEB_API;
+}
+
 const ENV_API_URL = cleanBase(readApiEnv());
 const LOCAL_WEB_API = 'http://127.0.0.1:8000';
 const LOCAL_LAN_API = 'http://10.0.0.113:8000';
 const DEV_HOST_API = Platform.OS === 'web' ? '' : readDevHostApi();
 const DEFAULT_API =
   ENV_API_URL ||
-  (Platform.OS === 'web' ? LOCAL_WEB_API : DEV_HOST_API || LOCAL_LAN_API);
+  (Platform.OS === 'web' ? webApiBase() : DEV_HOST_API || LOCAL_LAN_API);
 
 const DEMO_PROFILES = [
   {
