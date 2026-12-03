@@ -236,10 +236,16 @@ def enroll(member_id, image_base64):
 
     face_token = _detect(image_base64)
     faceset_token = _faceset_token()
-    _post(
-        '/faceset/addface',
-        {'faceset_token': faceset_token, 'face_tokens': face_token},
-    )
+    try:
+        _post(
+            '/faceset/addface',
+            {'faceset_token': faceset_token, 'face_tokens': face_token},
+        )
+    except FaceAuthError as exc:
+        # Ré-enrôlement de la même capture : Face++ peut signaler que le
+        # visage est déjà présent dans l'ensemble facial.
+        if 'exist' not in str(exc).lower():
+            raise
     try:
         _post('/faceset/setuserid', {'face_token': face_token, 'user_id': str(member_id)})
     except FaceAuthError:
