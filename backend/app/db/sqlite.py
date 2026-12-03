@@ -70,6 +70,21 @@ CREATE TABLE IF NOT EXISTS agent_logs (
   output TEXT,
   created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS face_provider_templates (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  member_id INTEGER NOT NULL,
+  provider TEXT NOT NULL,
+  face_token TEXT NOT NULL,
+  faceset_token TEXT,
+  created_at TEXT NOT NULL,
+  FOREIGN KEY(member_id) REFERENCES members(id)
+);
+CREATE INDEX IF NOT EXISTS idx_face_provider_member ON face_provider_templates(member_id);
+CREATE TABLE IF NOT EXISTS app_settings (
+  key TEXT PRIMARY KEY,
+  value TEXT,
+  updated_at TEXT NOT NULL
+);
 """
 
 def get_conn():

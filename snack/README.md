@@ -2,6 +2,18 @@
 
 Application Expo / React Native connectée au backend Python FaceKredi.
 
+## Dépendances Snack
+
+Le projet Snack utilise Expo SDK 56. Dépendances à conserver dans
+`package.json` :
+
+```json
+{
+  "expo-image-picker": "~56.0.25",
+  "expo-image-manipulator": "~56.0.26"
+}
+```
+
 ## Configuration de l’API
 
 L’application lit d’abord la variable d’environnement :
@@ -52,7 +64,7 @@ Le téléphone et le PC doivent être sur le même réseau. Le backend écoute s
 - Membres et historique : `GET /api/members`, `GET /api/members/{id}/history`
 - Création d’un membre : `POST /api/members`
 - Enrôlement facial : `POST /api/face/enroll`
-- Identification faciale simulée : `POST /api/face/identify`
+- Identification faciale : `POST /api/face/identify` (réelle avec Face++, sinon simulée)
 - Dépôt d’épargne : `POST /api/transactions/deposit`
 - Simulation de crédit : `POST /api/loans/simulate`
 - Demande de prêt : `POST /api/loans/request`
@@ -68,13 +80,32 @@ est vide.
 - La création d’un membre ouvre la caméra pour capturer sa Face ID.
 - L’identification ouvre la caméra puis envoie la capture au service de
   reconnaissance.
-- La capture utilise `expo-image-picker` (`launchCameraAsync`).
+- La capture utilise `expo-image-picker` (`launchCameraAsync`) puis
+  `expo-image-manipulator` pour redimensionner et compresser la photo.
+- L’image est transmise en base64 au backend, sous la limite de 2 Mo imposée
+  par Face++.
+
+## Authentification faciale réelle
+
+Le mode réel se configure **sur le backend**, pas dans l’application mobile :
+
+```bash
+FACE_PROVIDER=facepp
+FACE_API_KEY=...
+FACE_API_SECRET=...
+FACE_API_THRESHOLD=75
+```
+
+- Sans ces variables, le backend garde le mode démonstration.
+- Les clés Face++ ne doivent jamais être placées dans `EXPO_PUBLIC_*`.
+- Sur Vercel, ne mettre que `EXPO_PUBLIC_API_URL` côté frontend. Les secrets
+  Face++ doivent être sur l’hébergeur du backend.
 
 ## Limites de la démonstration
 
-- Le contrôle de présence et la comparaison faciale restent simulés côté
-  backend.
-- Les descripteurs faciaux sont simplifiés ; ce n’est pas une biométrie
-  certifiée pour la production.
+- En mode `local`, le contrôle de présence et la comparaison faciale restent
+  simulés côté backend.
+- En mode `facepp`, la comparaison est réelle ; le contrôle de présence reste
+  simplifié et doit être renforcé pour la production.
 - Les agents IA produisent des recommandations, mais la décision de crédit
   reste humaine.

@@ -6,7 +6,7 @@ from pathlib import Path
 from app.core.config import HOST, PORT
 from app.core.utils import json_response, parse_body, ApiError, now_iso
 from app.db.sqlite import init_db
-from app.services import store
+from app.services import face_auth, store
 from app.agents import kyc as kyc_agent, credit as credit_agent, ops as ops_agent
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -55,7 +55,13 @@ class Handler(BaseHTTPRequestHandler):
             parsed=urlparse(self.path)
             path=parsed.path
             if path == '/api/health':
-                return self._send(200, {'ok':True,'service':'FaceKredi','time':now_iso(),'mode':'local_or_llm'})
+                return self._send(200, {
+                    'ok':True,
+                    'service':'FaceKredi',
+                    'time':now_iso(),
+                    'mode':'local_or_llm',
+                    'face_auth': face_auth.status(),
+                })
             if path == '/api/dashboard':
                 return self._send(200, {'ok':True,'data': store.dashboard_stats(), 'members': store.get_all_members()})
             if path == '/api/members':
@@ -93,21 +99,42 @@ class Handler(BaseHTTPRequestHandler):
             if path == '/api/face/enroll':
                 member_id=int(body.get('member_id'))
                 desc=body.get('descriptor')
+                image=body.get('image_base64')
                 liveness=bool(body.get('liveness_ok'))
                 if not liveness:
                     raise ApiError(400,'Vérification de présence requise (liveness).')
-                if not isinstance(desc,list) or len(desc)<32:
-                    raise ApiError(400,'Descripteur facial invalide.')
-                store.enroll_face(member_id, [float(x) for x in desc], body.get('quality',0))
+                if face_auth.provider() == 'facepp':
+                    if not face_auth.ready():
+                        raise ApiError(503,'Authentification faciale non configurée.')
+                    if not image:
+                        raise ApiError(400,'Capture faciale requise pour l’enrôlement réel.')
+                    try:
+                        face_auth.enroll(member_id, image)
+                    except face_auth.FaceAuthError as exc:
+                        raise ApiError(400, str(exc))
+                else:
+                    if not isinstance(desc,list) or len(desc)<32:
+                        raise ApiError(400,'Descripteur facial invalide.')
+                    store.enroll_face(member_id, [float(x) for x in desc], body.get('quality',0))
                 member=store.member_summary(member_id)
                 return self._send(200, {'ok':True,'data':member})
             if path == '/api/face/identify':
                 desc=body.get('descriptor')
+                image=body.get('image_base64')
                 liveness=bool(body.get('liveness_ok'))
                 simulate=bool(body.get('simulate'))
                 if not liveness:
                     raise ApiError(400,'Vérification de présence requise (liveness).')
-                if simulate:
+                if face_auth.provider() == 'facepp':
+                    if not face_auth.ready():
+                        raise ApiError(503,'Authentification faciale non configurée.')
+                    if not image:
+                        raise ApiError(400,'Capture faciale requise pour l’identification réelle.')
+                    try:
+                        face=face_auth.identify(image)
+                    except face_auth.FaceAuthError as exc:
+                        raise ApiError(400, str(exc))
+                elif simulate:
                     face=store.simulate_face_match()
                 else:
                     if not isinstance(desc,list) or len(desc)<32:

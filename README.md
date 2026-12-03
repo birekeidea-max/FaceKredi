@@ -6,7 +6,7 @@ Plateforme de microfinance pilotée par reconnaissance faciale et agents IA.
 - **Backend**: Python 3 stdlib (http.server, sqlite3, urllib) + SQLite
 - **Frontend web**: HTML/CSS/JS vanilla, servi par le backend
 - **Application mobile**: React Native / Expo (Snack), connectée à la même API
-- **Face**: capture caméra navigateur, descripteur facial simplifié, comparaison cosine côté backend; contrôle de présence simulé pour la démonstration
+- **Face**: capture caméra, mode local simulé par défaut ou authentification réelle Face++ via `FACE_PROVIDER=facepp` et les clés serveur
 - **Agents IA**: 3 agents spécialisés reliés aux données réelles; mode déterministe local par défaut, mode LLM optionnel via `OPENAI_API_KEY`
 
 ## Structure
@@ -64,6 +64,25 @@ Copier `.env.example` vers `.env`:
 - `PORT=8000`
 - `DB_PATH=backend/data/facekredi.db` par défaut.
 
+### Authentification faciale réelle (Face++)
+Pour remplacer la démonstration par une vraie authentification faciale :
+
+```bash
+FACE_PROVIDER=facepp
+FACE_API_KEY=votre_api_key
+FACE_API_SECRET=votre_api_secret
+FACE_API_BASE_URL=https://api-us.faceplusplus.com/facepp/v3
+FACE_API_THRESHOLD=75
+```
+
+- `FACE_API_KEY` et `FACE_API_SECRET` sont **strictement côté serveur**.
+- Ne jamais les mettre dans `EXPO_PUBLIC_*`, dans le frontend ou dans un dépôt public.
+- `FACE_API_THRESHOLD` est un score de confiance Face++ sur 100 (75 par défaut).
+- L’enrôlement crée automatiquement l’ensemble facial Face++ et associe chaque visage au membre.
+- Si `FACE_PROVIDER=facepp` mais que les clés manquent, les routes faciales renvoient une erreur explicite au lieu de simuler.
+
+Dans `snack/App.js`, la caméra envoie désormais l’image au backend. Le backend choisit automatiquement Face++ si `FACE_PROVIDER=facepp`, sinon il conserve le mode démonstration.
+
 ## API principales
 - GET /api/health
 - GET /api/dashboard
@@ -91,11 +110,29 @@ EXPO_PUBLIC_API_URL=https://api.facekredi.com
 
 - En local : `EXPO_PUBLIC_API_URL=http://<IP-DU-PC>:8000`
 - L'URL ne doit pas finir par `/api` : l'application ajoute elle-même `/api/...`.
-- L'écran **API** de l'application permet aussi de saisir et tester une adresse.
+- L'adresse API reste côté configuration : elle n'est plus exposée dans l'interface.
 
 Projet Snack : https://snack.expo.dev/@birekeidea/facekredi-mobile
 
 Voir `snack/README.md` pour le détail des routes utilisées.
+
+## Déploiement et Vercel
+
+Le backend actuel utilise `http.server` et SQLite. Il doit tourner sur une
+machine avec un disque persistant (VPS, Render, Railway, Fly.io, etc.).
+Vercel ne doit pas héberger ce backend tel quel : le système de fichiers
+serverless n'est pas persistant et `http.server` n'est pas une fonction
+serverless.
+
+Si le frontend ou l'application mobile est déployé sur Vercel :
+- définir `EXPO_PUBLIC_API_URL` avec l'URL du backend distant ;
+- mettre `FACE_API_KEY` et `FACE_API_SECRET` dans les variables d'environnement
+  du **backend**, jamais dans celles du frontend Vercel ;
+- ne jamais préfixer ces secrets par `EXPO_PUBLIC_` ou `VITE_`.
+
+Pour un backend serverless sur Vercel, il faudrait remplacer SQLite par une base
+Postgres et ajouter un adaptateur WSGI/ASGI. Ce n'est pas nécessaire si le
+backend reste sur un serveur avec disque persistant.
 
 ## Notes démo
 - Aucun membre n'est créé automatiquement au démarrage. Le bouton

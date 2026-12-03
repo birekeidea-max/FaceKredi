@@ -128,6 +128,19 @@ function captureDescriptor() {
   return { descriptor: desc.map(v => (v-mean)/std), quality: Math.max(0, Math.min(1, 1 - variance)) };
 }
 
+function captureFaceImage() {
+  const video = $('#video');
+  if (!video.videoWidth) throw new Error('Caméra non prête');
+  const width = Math.min(640, video.videoWidth);
+  const height = Math.round(width * video.videoHeight / video.videoWidth);
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  canvas.getContext('2d').drawImage(video, 0, 0, width, height);
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+  return { image_base64: dataUrl.split(',')[1], mime_type: 'image/jpeg' };
+}
+
 async function livenessCheck() {
   const a=captureDescriptor();
   $('#livenessStatus').textContent = 'Présence étape 1/2 capturée. Bougez légèrement la tête...';
@@ -146,8 +159,9 @@ async function identifyFace() {
   try {
     if (!state.livenessOk) await livenessCheck();
     const cap=captureDescriptor();
+    const img=captureFaceImage();
     $('#faceResult').textContent = 'Analyse faciale en cours...';
-    const res=await api('/api/face/identify',{method:'POST', body: JSON.stringify({descriptor:cap.descriptor, quality:cap.quality, liveness_ok: state.livenessOk})});
+    const res=await api('/api/face/identify',{method:'POST', body: JSON.stringify({descriptor:cap.descriptor, quality:cap.quality, liveness_ok: state.livenessOk, ...img})});
     showFaceResult(res.data.face, res.data.member, res.data.agents?.kyc);
     if (res.data.member) { state.selectedMemberId = res.data.member.member.id; ['#memberSelect','#opMember','#historyMember'].forEach(id=>$(id).value=String(state.selectedMemberId)); loadHistory(state.selectedMemberId); }
     await refresh();
@@ -157,7 +171,8 @@ async function identifyFace() {
 async function enrollFaceForMember(memberId) {
   if (!state.livenessOk) await livenessCheck();
   const cap = captureDescriptor();
-  await api('/api/face/enroll', {method:'POST', body: JSON.stringify({member_id: memberId, descriptor: cap.descriptor, quality: cap.quality, liveness_ok: state.livenessOk})});
+  const img = captureFaceImage();
+  await api('/api/face/enroll', {method:'POST', body: JSON.stringify({member_id: memberId, descriptor: cap.descriptor, quality: cap.quality, liveness_ok: state.livenessOk, ...img})});
   return cap;
 }
 

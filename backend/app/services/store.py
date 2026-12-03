@@ -29,8 +29,9 @@ def get_all_members():
         result=[]
         for r in rows:
             s=member_summary(r['id'])
-            has_face=conn.execute('SELECT COUNT(*) c FROM face_templates WHERE member_id=?',(r['id'],)).fetchone()['c']>0
-            s['has_face']=bool(has_face)
+            local_faces=conn.execute('SELECT COUNT(*) c FROM face_templates WHERE member_id=?',(r['id'],)).fetchone()['c']
+            provider_faces=conn.execute('SELECT COUNT(*) c FROM face_provider_templates WHERE member_id=?',(r['id'],)).fetchone()['c']
+            s['has_face']=bool(local_faces or provider_faces)
             result.append(s)
         return result
     finally:

@@ -16,6 +16,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import * as ImageManipulator from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 
 /* ------------------------------------------------------------------ */
@@ -261,11 +262,47 @@ async function captureFacePhoto() {
     cameraType: 'front',
     allowsEditing: false,
     quality: 0.7,
+    base64: true,
+    exif: false,
   });
   if (!result || result.canceled) return null;
   const asset = result.assets && result.assets[0];
   if (!asset || !asset.uri) throw new Error('Aucune photo n’a été capturée.');
-  return asset;
+  return prepareFaceAsset(asset);
+}
+
+async function prepareFaceAsset(asset) {
+  // Face++ limite l’image envoyée à 2 Mo. On redimensionne et on compresse
+  // avant l’envoi pour rester sous cette limite quel que soit l’appareil.
+  try {
+    const width = asset.width && asset.width > 1024 ? 1024 : asset.width;
+    const actions = width ? [{ resize: { width } }] : [];
+    const prepared = await ImageManipulator.manipulateAsync(asset.uri, actions, {
+      compress: 0.7,
+      format: ImageManipulator.SaveFormat.JPEG,
+      base64: true,
+    });
+    return {
+      ...asset,
+      uri: prepared.uri,
+      width: prepared.width,
+      height: prepared.height,
+      base64: prepared.base64 || asset.base64,
+      mimeType: 'image/jpeg',
+    };
+  } catch (e) {
+    // Si le redimensionnement échoue, on garde la capture d’origine.
+    return asset;
+  }
+}
+
+function faceCapturePayload(asset) {
+  return {
+    image_base64: asset && asset.base64 ? asset.base64 : undefined,
+    mime_type: (asset && asset.mimeType) || 'image/jpeg',
+    quality: 0.9,
+    liveness_ok: true,
+  };
 }
 
 function txTone(kind) {
@@ -1374,6 +1411,7 @@ export default function App() {
   const [tab, setTab] = useState('home');
   const apiBase = DEFAULT_API;
   const [refreshing, setRefreshing] = useState(false);
+  const [faceAuth, setFaceAuth] = useState({ provider: 'local', ready: true, mode: 'simulation' });
   const [members, setMembers] = useState([]);
   const [dash, setDash] = useState(null);
   const [activity, setActivity] = useState([]);
@@ -1417,6 +1455,11 @@ export default function App() {
 
   useEffect(() => {
     refreshAll(DEFAULT_API, true);
+    apiRequest(DEFAULT_API, '/api/health')
+      .then((health) => {
+        if (health && health.face_auth) setFaceAuth(health.face_auth);
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -1442,7 +1485,11 @@ export default function App() {
       const id = created.data.member.id;
       await apiRequest(apiBase, '/api/face/enroll', {
         method: 'POST',
-        body: { member_id: id, descriptor: makeDescriptor(), quality: 0.92, liveness_ok: true },
+        body: {
+          member_id: id,
+          descriptor: makeDescriptor(),
+          ...faceCapturePayload(data.facePhoto),
+        },
       });
       await refreshAll(apiBase, true);
       setSelectedId(id);
@@ -1461,6 +1508,10 @@ export default function App() {
   const handleDemo = async () => {
     if (members.length > 0) {
       setTab('members');
+      return;
+    }
+    if (faceAuth && faceAuth.mode === 'real') {
+      notify('Profils démo désactivés avec l’authentification faciale réelle.', 'amber');
       return;
     }
     setSeeding(true);
@@ -1527,14 +1578,13 @@ export default function App() {
     }
   };
 
-  const handleIdentify = async () => {
+  const handleIdentify = async (asset) => {
     const res = await apiRequest(apiBase, '/api/face/identify', {
       method: 'POST',
       body: {
         simulate: true,
-        liveness_ok: true,
         descriptor: makeDescriptor(),
-        quality: 0.93,
+        ...faceCapturePayload(asset),
       },
     });
     const face = res.data.face || {};
