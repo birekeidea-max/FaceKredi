@@ -92,6 +92,7 @@ Dans `snack/App.js`, la caméra envoie désormais l’image au backend. Le backe
 - GET /api/dashboard
 - GET /api/members
 - POST /api/members
+- DELETE /api/members/{id}
 - POST /api/face/enroll
 - POST /api/face/identify
 - POST /api/transactions/deposit
@@ -115,6 +116,13 @@ EXPO_PUBLIC_API_URL=https://api.facekredi.com
 - En local : `EXPO_PUBLIC_API_URL=http://<IP-DU-PC>:8000`
 - L'URL ne doit pas finir par `/api` : l'application ajoute elle-même `/api/...`.
 - L'adresse API reste côté configuration : elle n'est plus exposée dans l'interface.
+- La demande de prêt accepte un montant, un délai, un pourcentage et un total
+  à rembourser saisis manuellement ; le total est utilisé tel quel pour le
+  remboursement.
+- Un membre peut créer lui-même son profil (« Je m'inscris ») avec sa Face ID.
+- L'opérateur peut supprimer un membre depuis sa fiche : les données associées
+  (épargne, prêts, remboursements, transactions, gabarits faciaux) sont
+  supprimées en cascade après confirmation.
 
 Projet Snack : https://snack.expo.dev/@birekeidea/facekredi-mobile
 

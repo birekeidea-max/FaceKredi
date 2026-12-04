@@ -65,11 +65,13 @@ bloquée, autoriser Python (ou le port 8000) dans le pare-feu Windows.
 - Tableau de bord et statistiques : `GET /api/dashboard`
 - Membres et historique : `GET /api/members`, `GET /api/members/{id}/history`
 - Création d’un membre : `POST /api/members`
+- Suppression d’un membre : `DELETE /api/members/{id}` (cascade sur ses données)
 - Enrôlement facial : `POST /api/face/enroll`
 - Identification faciale : `POST /api/face/identify` (réelle avec Face++, sinon simulée)
 - Dépôt d’épargne : `POST /api/transactions/deposit`
 - Simulation de crédit : `POST /api/loans/simulate`
-- Demande de prêt : `POST /api/loans/request`
+- Demande de prêt : `POST /api/loans/request` (montant, délai, pourcentage et
+  total à rembourser saisis manuellement)
 - Décision : `POST /api/loans/{id}/approve`
 - Remboursement : `POST /api/loans/{id}/repay`
 
