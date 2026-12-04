@@ -4,6 +4,7 @@ Plateforme de microfinance pilotée par reconnaissance faciale et agents IA.
 
 ## Tester l'application
 
+- **Vidéo de démonstration** : https://drive.google.com/file/d/1hZaYfcfa-m28n4rJPzL_Avqn3jIygnLJ/view?usp=drivesdk
 - **URL Expo Go (Snack)** : https://snack.expo.dev/@birekeidea/facekredi-mobile
   Ouvrez ce lien sur votre téléphone, puis appuyez sur **Open in Expo Go** (ou
   scannez le QR code affiché dans Snack avec l'application Expo Go).
@@ -12,6 +13,8 @@ Plateforme de microfinance pilotée par reconnaissance faciale et agents IA.
 > Le projet Snack est l'URL Expo Go à utiliser pour tester la solution mobile.
 > La version web est déployée sur la même API et permet une vérification
 > immédiate sans installation.
+
+Les liens sont aussi regroupés dans `LIENS.txt` à la racine du dépôt.
 
 ## Stack
 - **Backend**: Python 3 stdlib (http.server, sqlite3, urllib) + SQLite
