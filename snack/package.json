@@ -1,0 +1,6 @@
+﻿{
+  "dependencies": {
+    "expo-image-picker": "~56.0.25",
+    "expo-image-manipulator": "~56.0.26"
+  }
+}
