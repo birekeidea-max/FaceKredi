@@ -22,7 +22,9 @@ Le projet Snack utilise Expo SDK 56. Dépendances à conserver dans
 
 ## Configuration de l’API
 
-L’application lit d’abord la variable d’environnement :
+Par défaut, l’application Snack / Expo Go utilise déjà l’API de production
+(`https://facekredi-sable.vercel.app`) : aucune configuration n’est nécessaire
+pour le jury. La variable suivante permet de la remplacer :
 
 ```bash
 EXPO_PUBLIC_API_URL=https://facekredi-sable.vercel.app
@@ -35,7 +37,7 @@ EXPO_PUBLIC_API_URL=https://facekredi-sable.vercel.app
 
 Le code ajoute lui-même les chemins `/api/...`. Par exemple, avec
 `EXPO_PUBLIC_API_URL=https://facekredi-sable.vercel.app`, l’application appelle
-`https://api.facekredi.com/api/dashboard`.
+`https://facekredi-sable.vercel.app/api/dashboard`.
 
 ## Démarrage local
 

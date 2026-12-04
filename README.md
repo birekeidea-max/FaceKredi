@@ -118,7 +118,9 @@ Le code Expo est dans `snack/App.js`. Il utilise le backend comme source de
 vérité pour les membres, le tableau de bord, le Face ID, les dépôts, les
 simulations, les demandes de prêt, les décisions et les remboursements.
 
-Définir l'URL publique du backend avant le déploiement :
+Par défaut, l'application Snack / Expo Go utilise déjà l'API de production
+(`https://facekredi-sable.vercel.app`) : aucune configuration n'est nécessaire
+pour le jury. La variable suivante permet de la remplacer :
 
 ```bash
 EXPO_PUBLIC_API_URL=https://facekredi-sable.vercel.app
