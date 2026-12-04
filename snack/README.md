@@ -2,6 +2,12 @@
 
 Application Expo / React Native connectée au backend Python FaceKredi.
 
+## URL Expo Go
+
+Ouvrir dans Expo Go : https://snack.expo.dev/@birekeidea/facekredi-mobile
+Depuis Snack, utiliser **Open in Expo Go** ou scanner le QR code avec
+l'application Expo Go.
+
 ## Dépendances Snack
 
 Le projet Snack utilise Expo SDK 56. Dépendances à conserver dans
@@ -19,7 +25,7 @@ Le projet Snack utilise Expo SDK 56. Dépendances à conserver dans
 L’application lit d’abord la variable d’environnement :
 
 ```bash
-EXPO_PUBLIC_API_URL=https://api.facekredi.com
+EXPO_PUBLIC_API_URL=https://facekredi-sable.vercel.app
 ```
 
 - En local : `EXPO_PUBLIC_API_URL=http://<IP-DU-PC>:8000`
@@ -28,7 +34,7 @@ EXPO_PUBLIC_API_URL=https://api.facekredi.com
   l’environnement au démarrage de l’application.
 
 Le code ajoute lui-même les chemins `/api/...`. Par exemple, avec
-`EXPO_PUBLIC_API_URL=https://api.facekredi.com`, l’application appelle
+`EXPO_PUBLIC_API_URL=https://facekredi-sable.vercel.app`, l’application appelle
 `https://api.facekredi.com/api/dashboard`.
 
 ## Démarrage local
